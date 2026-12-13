@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>무료 AI 활용 실습</title>
+<meta name="claude:search" content="ChatGPT, Gemini, Claude 무료 버전으로 이미지·시즌 카드·문서·고객 문의 답글·SNS 홍보·게임을 만드는 6교시 하루 과정 실습 대시보드. 버튼으로 상황을 고르면 역할·상황·할 일·형식·조건 다섯 요소로 프롬프트가 자동 완성되고, 복사, 다른 표현, 다듬기 문장, 개인정보 경고, 완성 체크를 쓴다. 남색 바다 띠와 청록 버튼의 연수원 교육용 화면.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE everyday — a hands-on class tool for beginners, calm and very legible
+   IDEA the training institute's day run sheet by the East Sea: six periods as a tide strip, each a worksheet that writes the prompt for you
+   PICTURE the live prompt itself, built from chips and colour-coded by its five parts, large under each period's title
+   COLOUR deep sea navy band, white paper, vivid teal for every action, five part colours for prompt anatomy, coral for warnings
+   TYPE Pretendard throughout, 17px body for older learners, heavy weights for titles
+   LAYOUT navy band with title and period strip; one centred worksheet column; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1419);--ink:light-dark(#13202e,#eef2f6);--mut:light-dark(#5d6b7a,#9fb0c0);--line:light-dark(#dfe5ec,#253241);--soft:light-dark(#f3f6f9,#17212b);--sea:#0b2545;--sea2:#13406b;--acc:#00c9b4;--on:#00231f;--accd:light-dark(#00796d,#4fe8d6);--warn:light-dark(#c2410c,#ff8a5c);--warns:color-mix(in srgb,var(--warn) 12%,transparent);
+--r1:light-dark(#6d4bd8,#b5a2ff);--r2:light-dark(#1f6fd1,#84b8ff);--r3:light-dark(#007f6e,#4fe8d6);--r4:light-dark(#b45f06,#ffb870);--r5:light-dark(#c62f3a,#ff8f97)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.65 Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+body.big{zoom:1.2}
+button,a.btn{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+button:hover,a.btn:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--accd);outline-offset:2px}
+.go{background:var(--acc)!important;color:var(--on)!important;border-color:var(--acc)!important;font-weight:700}
+.go:hover{filter:brightness(.94)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.band{background:var(--sea);color:#fff;padding:22px max(4vw,16px) 0}
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;max-width:1400px;margin:0 auto}
+.top h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.08;letter-spacing:-.02em;font-weight:800}
+.top p{margin:6px 0 0;color:#b9cbe0;font-size:16px}
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tb button{background:transparent;color:#fff;border-color:#4a6a92}
+.tb button:hover{border-color:#fff}
+.prog{display:flex;align-items:center;gap:10px;font-weight:700}
+.prog .bar{width:140px;height:8px;border-radius:4px;background:#24476f;overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;max-width:1400px;margin:18px auto 0;padding-bottom:0}
+.tab{flex:1 0 150px;scroll-snap-align:start;text-align:left;display:block;background:var(--sea2);color:#fff;border:0;border-radius:12px 12px 0 0;padding:10px 14px 12px;min-height:72px}
+.tab small{display:block;color:#9fc0e4;font-size:13px;font-weight:600}
+.tab b{font-size:17px}
+.tab[aria-current=true]{background:var(--bg);color:var(--ink)}
+.tab[aria-current=true] small{color:var(--accd)}
+.tab .ok{float:right;width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--on);font-size:13px;display:none;place-items:center;font-weight:800}
+.tab.done .ok{display:grid}
+</style>
+<header class="band">
+  <div class="top">
+    <div>
+      <h1>무료 AI 활용 실습</h1>
+      <p>ChatGPT · Gemini · Claude 무료 버전으로 하루 6교시 · 버튼만 고르면 프롬프트가 완성됩니다</p>
+    </div>
+    <div class="tb">
+      <span class="prog">완료 <span id="pN">0/7</span><span class="bar"><i id="pBar"></i></span></span>
+      <button id="bigBtn" aria-pressed="false">큰 글씨</button>
+      <button id="resetBtn">처음부터</button>
+    </div>
+  </div>
+  <nav class="strip" id="strip" aria-label="교시 선택"></nav>
+</header>
+
+<style>
+.main{display:grid;gap:28px;padding:26px max(4vw,16px) 60px;max-width:1400px;margin:0 auto}
+.main{max-width:1100px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;display:none;z-index:9;font-weight:600;max-width:calc(100% - 32px)}
+.cl{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.cl label{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;font-size:15px}
+.cl input{width:20px;height:20px;accent-color:#00a896;flex:none}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}
+.ph .per{font-size:15px;font-weight:800;color:var(--accd)}
+.ph h2{margin:0;font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.02em}
+.goal{margin:8px 0 0;color:var(--mut)}
+.aiRow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{display:inline-flex;align-items:center;padding:3px 12px;border-radius:99px;background:var(--soft);font-size:14px;font-weight:600}
+.pill.rec{background:color-mix(in srgb,var(--acc) 22%,transparent)}
+.subs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.subs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.sec{margin-top:22px}
+.sec>h3{font-size:19px;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.sec>h3 .n{width:28px;height:28px;border-radius:50%;background:var(--sea);color:#fff;display:inline-grid;place-items:center;font-size:15px;flex:none}
+.f{margin-bottom:14px}
+.f>b{display:block;font-size:15px;margin-bottom:6px}
+.f>b small{font-weight:400;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{border-radius:99px;font-size:15px;padding:0 15px;min-height:42px}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.f input[type=text],.f textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.f textarea{min-height:110px;resize:vertical;line-height:1.55}
+.warn{display:none;margin:4px 0 14px;padding:12px 14px;border-radius:10px;background:var(--warns);color:var(--warn);font-weight:600;font-size:15px}
+.warn.on{display:block}
+</style>
+<main class="main">
+<section id="view" aria-live="polite"></section>
+
+
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<style>
+.prompt{border:2px solid var(--sea2);border-radius:14px;overflow:hidden;margin-top:12px}
+.prompt .hd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--sea);color:#fff}
+.prompt .hd b{font-size:16px}
+.prompt .hd label{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;min-height:36px}
+.prompt .hd input{width:18px;height:18px;accent-color:#00c9b4}
+.ptext{padding:16px 18px;font-size:17px;line-height:1.85;white-space:pre-wrap}
+.seg{border-radius:4px;padding:1px 2px}
+.anat .seg{box-shadow:inset 0 -3px 0 currentColor}
+.anat .s-role{color:var(--r1)}.anat .s-ctx{color:var(--r2)}.anat .s-task{color:var(--r3)}.anat .s-fmt{color:var(--r4)}.anat .s-cond{color:var(--r5)}
+.anat .s-data{color:var(--mut)}
+.legend{display:none;flex-wrap:wrap;gap:6px 14px;padding:0 18px 12px;font-size:14px;font-weight:700}
+.anat+.legend,.legend.on{display:flex}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:currentColor;margin-right:6px;vertical-align:-1px}
+.pact{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-top:1px solid var(--line);background:var(--soft)}
+.pact .cp{min-width:110px}
+.pact a.ai{font-weight:600}
+.pact a.ai.rec::after{content:"추천";font-size:12px;font-weight:800;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--accd)}
+.refine{display:flex;flex-wrap:wrap;gap:7px}
+.refine button{font-size:15px;border-style:dashed}
+.sample{border-left:4px solid var(--acc);background:var(--soft);padding:12px 16px;border-radius:0 10px 10px 0;white-space:pre-wrap;font-size:16px}
+.sample small{display:block;color:var(--mut);font-weight:700;margin-bottom:4px}
+.tips{margin:0;padding-left:20px}
+.tips li{margin:4px 0}
+.cmp{display:grid;gap:8px}
+.cmp .row{display:grid;grid-template-columns:90px auto minmax(0,1fr);gap:10px;align-items:center}
+@media(max-width:560px){.cmp .row{grid-template-columns:1fr}}
+.stars{display:flex;gap:2px}
+.stars button{min-height:40px;min-width:36px;padding:0;border:0;background:none;font-size:22px;color:var(--line)}
+.stars button.on{color:#f2b705}
+.cmp input{font:inherit;font-size:15px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.doneRow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:26px;padding-top:18px;border-top:2px solid var(--line)}
+.doneBtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+table.t th{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}
+.rules{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.rules div{background:var(--soft);border-radius:12px;padding:14px}
+.rules b{display:block;font-size:17px;margin-bottom:2px}
+.vs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.vs .bad{border:2px dashed var(--line);border-radius:14px;padding:16px}
+.vs .bad p{font-size:20px;margin:6px 0}
+@media(max-width:600px){table.t{font-size:13px}}
+</style>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const jong=w=>{const c=String(w).trim().slice(-1).charCodeAt(0);if(c<0xac00||c>0xd7a3)return null;return (c-0xac00)%28!==0};
+const j=(w,a,b)=>{const h=jong(w);return w+(h===null?`${a}(${b})`:h?a:b)};
+const alt=(n,a)=>a[n%a.length];
+const AIS={chatgpt:["ChatGPT","https://chatgpt.com/"],gemini:["Gemini","https://gemini.google.com/app"],claude:["Claude","https://claude.ai/new"]};
+const ROLE=[["role","역할"],["ctx","상황"],["task","할 일"],["fmt","형식"],["cond","조건"]];
+const season=()=>{const d=new Date(),m=d.getMonth()+1,dd=d.getDate();return (m===12&&dd<=25)||(m>=3&&m<12)?"크리스마스":"신년"};
+
+const TASKS={
+img:{name:"기본 이미지",check:"img",ai:["chatgpt","gemini"],fields:[
+ {k:"use",l:"용도",o:["행사 포스터","SNS 정사각 카드","마스코트 캐릭터","초대장","메뉴판"]},
+ {k:"topic",l:"주제",t:"text",d:"겨울 바다 축제",h:"예: 겨울 바다 축제, 특산물 장터, 금연 캠페인"},
+ {k:"bg",l:"배경",o:["바닷가","호수","산","마을 골목","실내"]},
+ {k:"place",l:"장소 이름",t:"text",d:"화진포 해변",h:"선택 · 예: 화진포 해변, 송지호",opt:1},
+ {k:"style",l:"스타일",o:["따뜻한 일러스트","실사 사진","수채화","3D 캐릭터","미니멀 포스터"]},
+ {k:"color",l:"색감",o:["맑은 바다색","따뜻한 노을","파스텔","흑백","강렬한 원색"]},
+ {k:"ratio",l:"비율",o:["세로 4:5","가로 16:9","정사각 1:1"]},
+ {k:"text",l:"글자",o:["넣지 않음","영문 제목만"]}],
+ build:(v,n)=>{const p=v.place.trim()||v.bg;return[{t:"이미지 프롬프트",s:[
+  ["role",alt(n,[`너는 ${j(v.use,"을","를")} 만드는 디자이너야.`,`너는 지역 홍보물을 오래 만들어 온 그래픽 디자이너야.`,`너는 사람들의 눈길을 끄는 ${v.use} 전문가야.`])],
+  ["ctx",`${j(p,"을","를")} 배경으로 한 ${v.topic} ${j(v.use,"이","가")} 필요해.`],
+  ["task","이미지를 만들어 줘."],
+  ["fmt",`스타일은 ${v.style}, 색감은 ${v.color}, ${v.ratio} 비율로.`],
+  ["cond",v.text==="넣지 않음"?"위쪽에 제목을 넣을 빈 공간을 남기고, 이미지 안에는 글자를 넣지 마.":"제목은 짧은 영문으로만 넣고, 한글은 넣지 마."]]}]},
+ refine:["더 밝은 분위기로 다시 그려 줘.","사람은 빼고 풍경만 남겨 줘.","제목 넣을 빈 공간을 더 넓게 해 줘.","같은 그림을 정사각형 1:1로 바꿔 줘.","계절을 여름으로 바꿔 줘."],
+ tips:["한글 글자는 AI가 자주 틀리게 그립니다. 그림에는 글자를 빼고, 문구는 캔바·미리캔버스·휴대폰 사진 편집에서 얹으세요.","무료 이미지는 하루 횟수 제한이 있어요. ‘다시 그려 줘’를 반복하기보다 프롬프트를 고쳐서 한 번에 받으세요.","실존 인물 얼굴, 유명 캐릭터·로고는 넣지 않습니다."]},
+card:{name:"시즌 카드",check:"card",ai:["chatgpt","gemini"],fields:[
+ {k:"kind",l:"카드 종류",o:["크리스마스","신년"],d:season},
+ {k:"from",l:"보내는 사람",o:["개인","기관·부서","가게·업체"]},
+ {k:"org",l:"기관·가게 이름",t:"text",d:"○○군 ○○과",h:"기관·가게 명의일 때 서명에 들어갑니다",opt:1},
+ {k:"to",l:"받는 사람",o:["가족·친구","손주·아이","어르신","동료","고객","주민·민원인"]},
+ {k:"mood",l:"분위기",o:v=>v.kind==="신년"?["희망찬","전통적인","고급스러운","귀여운","미니멀"]:["따뜻한","귀여운","고급스러운","미니멀","동화 같은"]},
+ {k:"motif",l:"그림 소재",o:v=>v.kind==="신년"?["동해 위로 떠오르는 해","2027년 정미년 붉은 양 캐릭터","복주머니와 매듭","한복 입은 가족","설경 속 소나무","떡국 한 상"]:["눈 덮인 바닷가 마을","트리와 선물","산타와 루돌프","겨울 등대와 별","창가의 촛불과 코코아","눈사람"]},
+ {k:"local",l:"지역 소재",o:v=>v.kind==="신년"?["넣지 않음","고성 동해 해돋이","눈 덮인 설악 능선","바닷가 일출과 등대"]:["넣지 않음","고성 겨울 바다","눈 내린 화진포","겨울 송지호 철새"]},
+ {k:"style",l:"그림 스타일",o:v=>v.kind==="신년"?["3D 캐릭터","수채화","한국화·민화풍","종이 공예(페이퍼 컷)","미니멀 일러스트"]:["수채화","따뜻한 일러스트","3D 미니어처","종이 공예(페이퍼 컷)","빈티지 엽서"]},
+ {k:"color",l:"색감",o:v=>v.kind==="신년"?["새벽 하늘 분홍·주황","붉은색과 금색","단청 색","흰색과 은색"]:["남색 밤하늘과 금빛","빨강·초록·금색","눈처럼 하얀 톤"]},
+ {k:"size",l:"크기",o:["휴대폰 세로 9:16","세로 카드 4:5","정사각 1:1"]},
+ {k:"text",l:"그림 속 글자",o:["영문 인사만","넣지 않음"]}],
+ build:(v,n)=>{const ny=v.kind==="신년",eng=ny?'"Happy New Year 2027"':'"Merry Christmas"',org=v.org.trim()||"○○";
+  const tone={"가족·친구":"다정한 말투로","손주·아이":"아이도 읽기 쉬운 짧고 다정한 말로","어르신":"어르신께 드리는 공손한 존댓말로"}[v.to]||"정중한 존댓말로";
+  const role={"기관·부서":`너는 ${org} 직원이야.`,"가게·업체":`너는 손님을 아끼는 ${org} 사장님이야.`}[v.from]||alt(n,["너는 마음이 따뜻한 사람이야.","너는 글을 다정하게 쓰는 사람이야."]);
+  const extra={"기관·부서":` 마지막 줄에 "${org} 직원 일동"이라고 서명하고, 내년에도 더 나은 서비스를 약속하는 문장을 한 줄 넣어 줘.`,"가게·업체":` 올해 찾아 주셔서 감사하다는 말과 내년에도 들러 달라는 초대를 한 줄 넣어 줘. 마지막 줄에 "${org} 드림"이라고 써 줘.`}[v.from]||"";
+  return[{t:"① 카드 그림",s:[
+   ["role",alt(n,[`너는 ${v.mood} 감성의 ${v.kind} 카드 일러스트레이터야.`,`너는 ${v.kind} 카드를 그리는 그림 작가야.`])],
+   ["ctx",`${v.local==="넣지 않음"?"":j(v.local,"을","를")+" 배경으로, "}${j(v.motif,"을","를")} 담은 ${v.mood} 분위기의 ${v.kind} 카드 그림이 필요해.`],
+   ["task","카드 그림을 그려 줘."],
+   ["fmt",`스타일은 ${v.style}, 색감은 ${v.color}, ${v.size} 비율.`],
+   ["cond",`${ny?"위쪽 하늘":"아래쪽 3분의 1"}에 인사말을 넣을 빈 공간을 넉넉히 남기고, 그림 안에는 ${v.text==="영문 인사만"?eng+" 외의 글자는":"글자를"} 넣지 마.`]]},
+  {t:"② 인사말",s:[
+   ["role",role],
+   ["ctx",`${v.to}에게 보낼 ${ny?"새해":"크리스마스"} 카드 인사말이 필요해.${ny?" 새해는 2027년 정미년(붉은 양의 해)이야.":""}`],
+   ["task","인사말을 3가지 버전으로 써 줘."],
+   ["fmt","① 두 줄짜리 짧은 버전 ② 다섯 줄 정도의 정중한 버전 ③ 친근하고 재치 있는 버전."],
+   ["cond",`올해 고마웠던 마음과 내년의 건강·행복을 바라는 내용을 ${tone} 써 줘.${extra} 특정 종교 표현은 넣지 마.`]]}]},
+ refine:["눈을 더 많이 내리게 해 줘.","색을 더 따뜻하게 바꿔 줘.","캐릭터는 빼고 풍경만 남겨 줘.","인사말 넣을 공간을 더 넓게 해 줘.","같은 그림을 휴대폰 세로형 9:16으로 바꿔 줘.","이 그림을 신년 카드 버전으로 바꿔 줘.","인사말을 더 짧게 줄여 줘."],
+ sample:"(인사말 예시 · 어르신께, 신년)\n어머님, 새해 복 많이 받으세요.\n2027년 붉은 양의 해에는 늘 건강하시고 웃을 일만 가득하시길 바랍니다.",
+ tips:["그림(①)과 인사말(②)을 따로 만든 뒤, 휴대폰 사진 편집·캔바에서 그림 위에 한글 인사말을 얹어 완성합니다.","휴대폰 세로 9:16으로 만들면 카카오톡으로 바로 보내기 좋습니다.","유명 캐릭터 대신 산타·루돌프·눈사람·양처럼 누구나 쓰는 소재로 만드세요. 가족사진을 쓸 땐 가족의 동의를 받으세요."]},
+doc:{name:"문서 작성",check:"doc",ai:["chatgpt","gemini","claude"],cmp:1,fields:[
+ {k:"type",l:"문서 종류",o:["안내문","공문 초안","회의록 정리","보고서 요약","보도자료","행사 계획서","가정통신문"]},
+ {k:"who",l:"쓰는 사람",o:["공무원","마을 이장","가게 사장님","학교·기관 담당자"]},
+ {k:"to",l:"받는 사람",o:["주민","내부 직원","상급 기관","언론","고객"]},
+ {k:"tone",l:"어조",o:["쉬운 말","공손한 공문체","친근한 말"]},
+ {k:"len",l:"분량",o:["A4 반 장","A4 1장","3줄 요약"]},
+ {k:"form",l:"형식",o:["제목-목적-내용-일정-문의 순서","개조식","표 포함"]},
+ {k:"memo",l:"핵심 내용 (메모를 그대로 붙여 넣기)",t:"area",d:"12월 20일(토) 오전 10시 마을회관\n겨울철 화재 예방 교육, 소화기 사용법 실습\n참석자 핫팩 증정\n문의: 마을 이장"}],
+ build:(v,n)=>{const r={"공무원":"군청 행정 담당 공무원","마을 이장":"마을 일을 맡고 있는 이장","가게 사장님":"꼼꼼한 동네 가게 사장님","학교·기관 담당자":"학교·기관의 행사 담당자"}[v.who];
+  return[{t:"문서 프롬프트",s:[
+  ["role",alt(n,[`너는 ${j(r,"이야","야")}.`,`너는 글을 쉽고 정확하게 쓰는 ${j(r,"이야","야")}.`])],
+  ["ctx",`아래 메모를 바탕으로 ${v.to}에게 보낼 ${j(v.type,"이","가")} 필요해.`],
+  ["task",`${j(v.type,"을","를")} 써 줘.`],
+  ["fmt",`어조는 ${v.tone}, 분량은 ${v.len}, 형식은 ${v.form}.`],
+  ["cond",`메모에 없는 날짜·숫자·이름은 지어내지 말고 [확인 필요]라고 표시해.${v.to==="주민"&&v.tone==="쉬운 말"?" 어르신도 읽기 쉽게 문장을 짧게 써 줘.":""}`],
+  ["data",`\n(메모)\n${v.memo}`]]}]},
+ refine:["더 짧게 줄여 줘.","표로 정리해 줘.","공문체로 바꿔 줘.","어르신도 이해하기 쉬운 말로 바꿔 줘.","영어로 번역해 줘.","방금 글에서 사실 확인이 필요한 부분을 표시해 줘."],
+ sample:"(결과 예시 · 안내문)\n겨울철 화재 예방 교육 안내\n추운 겨울, 우리 마을의 안전을 위해 화재 예방 교육을 엽니다.\n· 일시: 12월 20일(토) 오전 10시\n· 장소: 마을회관\n· 내용: 소화기 사용법 실습\n· 참석하신 분께 핫팩을 드립니다.\n· 문의: 마을 이장",
+ tips:["주민등록번호·전화번호·실명·내부 문서는 넣지 않습니다.","결과의 날짜·숫자·법령은 반드시 원래 메모와 대조하세요.","같은 프롬프트를 세 AI에 넣고 아래 ‘세 AI 비교’에 별점을 남겨 보세요."]},
+reply:{name:"고객 문의 답글",check:"reply",ai:["chatgpt","gemini","claude"],cmp:1,fields:[
+ {k:"who",l:"답하는 사람",o:["펜션 사장님","식당 사장님","군청 민원 담당 주무관","관광안내소 직원"]},
+ {k:"ch",l:"올라온 곳",o:["지도 앱 리뷰","배달앱 리뷰","민원 게시판","문자·카카오톡","이메일"]},
+ {k:"type",l:"문의 유형",o:["불만","질문","요청","칭찬","오해"]},
+ {k:"emo",l:"고객 감정",o:["실망","화남","궁금","만족"]},
+ {k:"act",l:"우리가 할 수 있는 조치",t:"text",d:"체크인 안내를 문자로 미리 보내 드리도록 바꿨음",h:"예: 다음 주 화요일까지 보수 예정"},
+ {k:"tone",l:"말투",o:["따뜻한","정중한","간결한"]},
+ {k:"len",l:"길이",o:["300자","3줄"]},
+ {k:"orig",l:"문의 원문 (이름·연락처는 지우고 붙여 넣기)",t:"area",d:"방은 깨끗하고 바다 전망도 좋았는데, 체크인이 30분이나 늦어져서 추운 데서 기다렸어요. 미리 안내라도 해 주셨으면 좋았을 텐데 아쉽네요."}],
+ build:(v,n)=>{const flow=v.type==="칭찬"?"감사 → 기뻤던 점을 구체적으로 → 다음 방문 초대":"감사(또는 공감) → 사과나 설명 → 우리가 할 조치 → 마무리 인사";
+  return[{t:"답글 프롬프트",s:[
+  ["role",alt(n,[`너는 친절한 ${j(v.who,"이야","야").replace(/(이야|야)$/,"$1.")}`,`너는 손님 응대를 잘하기로 소문난 ${j(v.who,"이야","야").replace(/(이야|야)$/,"$1.")}`])],
+  ["ctx",`아래는 ${v.ch}에 올라온 ${v.type} 문의이고, 고객은 ${v.emo} 상태야.`],
+  ["task","답변을 3가지 버전으로 써 줘."],
+  ["fmt",`${v.tone} 말투로 ${v.len} 이내, ${flow} 순서로.`],
+  ["cond",`우리가 할 수 있는 조치는 "${v.act}"뿐이니 그 밖의 보상이나 일정은 약속하지 마. 고객 이름이나 연락처는 답변에 쓰지 마.`],
+  ["data",`\n(문의 원문)\n${v.orig}`]]}]},
+ refine:["더 짧게 줄여 줘.","더 공손하게 바꿔 줘.","사과하는 마음을 더 담아 줘.","해결 방법을 더 분명하게 써 줘.","다른 버전 3개 더 보여 줘."],
+ sample:"(결과 예시 · 따뜻하게)\n바다 전망을 즐겨 주셔서 감사합니다. 추운 날 체크인이 늦어져 밖에서 기다리시게 한 점 진심으로 죄송합니다. 앞으로는 체크인 안내를 문자로 미리 보내 드리도록 바꿨습니다. 다음에 오실 때는 더 따뜻하게 맞이하겠습니다.",
+ tips:["원문의 이름·전화번호·주소는 지우고 붙여 넣으세요. 전화번호 같은 글자가 보이면 이 화면이 경고합니다.","보상·일정 약속은 담당자가 확인한 내용만 씁니다.","AI가 쓴 3안 중 하나를 고르고, 내 말투로 한두 단어 고쳐서 올리세요."]},
+sns:{name:"SNS 홍보",check:"sns",ai:["chatgpt","gemini","claude"],fields:[
+ {k:"who",l:"올리는 사람",o:["지역 관광 SNS 담당자","기관 홍보 담당자","가게 사장님"]},
+ {k:"ch",l:"채널",o:["인스타그램","블로그","카카오톡 채널","밴드","유튜브 쇼츠 대본"]},
+ {k:"obj",l:"홍보 대상",o:["관광지","행사·축제","특산물·상품","정책·제도","가게"]},
+ {k:"tg",l:"누구에게",o:["2030 여행객","가족 단위","지역 주민","어르신"]},
+ {k:"msg",l:"알리고 싶은 내용 (한 줄)",t:"text",d:"겨울 송지호에서 철새를 만나는 산책길"},
+ {k:"mood",l:"분위기",o:["설렘","감성","신뢰","유쾌"]},
+ {k:"add",l:"추가 요청",m:1,o:["해시태그 10개","이모지 사용","방문 유도 문구","이미지 프롬프트도 함께"],d:["해시태그 10개","방문 유도 문구","이미지 프롬프트도 함께"]}],
+ build:(v,n)=>{const F={"인스타그램":"첫 줄은 눈길을 끄는 한 문장, 본문은 5줄 이내","블로그":"소제목 3개, 1,000자 안팎, 찾아가는 방법과 팁 포함","카카오톡 채널":"3~4줄로 짧게, 일시·장소 같은 핵심 정보를 먼저","밴드":"이웃에게 말하듯 친근하게, 6줄 이내","유튜브 쇼츠 대본":"30초 분량, 장면마다 [화면]과 [자막·내레이션]을 나눠서"}[v.ch];
+  const a=v.add,c=[];if(a.includes("해시태그 10개"))c.push("마지막에 해시태그 10개를 붙여 줘.");c.push(a.includes("이모지 사용")?"이모지는 적당히 써 줘.":"이모지는 쓰지 마.");if(a.includes("방문 유도 문구"))c.push("마지막 줄에 방문이나 참여를 이끄는 문장을 넣어 줘.");c.push("날짜·요금 같은 사실 정보는 지어내지 말고 [확인 필요]로 표시해.");
+  return[{t:"SNS 프롬프트",s:[
+  ["role",`너는 ${j(v.who,"이야","야")}.`],
+  ["ctx",`${v.tg}에게 우리 지역의 ${j(v.obj,"을","를")} 알리고 싶어. 내용은 "${v.msg}"이야.`],
+  ["task",`${v.ch==="유튜브 쇼츠 대본"?"유튜브 쇼츠 대본을":v.ch+" 게시글을"} 써 줘.${a.includes("이미지 프롬프트도 함께")?" 그리고 이 글에 어울리는 정사각형 이미지를 만들 수 있는 이미지 프롬프트도 함께 써 줘.":""}`],
+  ["fmt",`${F}. 분위기는 ${v.mood}.`],
+  ["cond",c.join(" ")]]}]},
+ refine:["블로그용으로 길게 바꿔 줘.","30초 쇼츠 대본으로 바꿔 줘.","어르신도 읽기 쉽게 바꿔 줘.","해시태그를 다른 것으로 바꿔 줘.","이 내용으로 7일 동안 올릴 게시 계획표를 만들어 줘."],
+ sample:"(결과 예시 · 인스타그램 첫 두 줄)\n겨울에만 열리는 하늘 길, 송지호로 산책 가요.\n호숫가를 천천히 걷다 보면 고니 가족이 먼저 인사해요.",
+ tips:["‘이미지 프롬프트도 함께’를 고르면 받은 이미지 프롬프트를 2교시 기본 이미지처럼 그대로 ChatGPT·Gemini에 넣어 그림까지 만듭니다.","행사 일정·요금은 공식 자료로 다시 확인하세요.","다른 사람의 사진·음악은 허락 없이 쓰지 않습니다."]},
+game:{name:"게임 만들기",check:"game",ai:["claude","gemini","chatgpt"],fields:[
+ {k:"type",l:"게임 종류",o:["O/X 퀴즈","4지선다 퀴즈","카드 짝 맞추기","두더지 잡기","경품 룰렛","새해 운세 뽑기"]},
+ {k:"topic",l:"주제",o:["청렴","안전교육","개인정보보호","지역 관광 상식","연말 퀴즈"]},
+ {k:"own",l:"주제 직접 입력",t:"text",d:"",h:"선택 · 예: 우리 마을 역사",opt:1},
+ {k:"aud",l:"대상",o:["직원 교육","행사 방문객","어린이","어르신"]},
+ {k:"lvl",l:"난이도",o:["쉬움","보통","어려움"]},
+ {k:"cnt",l:"문제 수 (퀴즈일 때)",o:["10문제","5문제"]},
+ {k:"deco",l:"꾸미기",m:1,o:["큰 글씨","점수판","정답 해설","타이머","밝은 색"],d:["큰 글씨","점수판","정답 해설","밝은 색"]}],
+ build:(v,n)=>{const tp=v.own.trim()||v.topic,quiz=/퀴즈/.test(v.type);
+  const how=quiz?`문제는 ${v.cnt}, 난이도는 ${v.lvl}.`:{"카드 짝 맞추기":`카드는 8쌍, 난이도는 ${v.lvl}.`,"두더지 잡기":`30초 동안 점수를 겨루게, 난이도는 ${v.lvl}.`,"경품 룰렛":"항목은 8개, 버튼을 누르면 돌아가고 결과가 크게 보이게.","새해 운세 뽑기":"운세는 12개, 버튼을 누르면 한 장이 뒤집히며 덕담이 나오게."}[v.type];
+  const D={"큰 글씨":"글씨는 크게","점수판":"점수판을 보여 주고","정답 해설":quiz?"문제마다 정답 해설을 한 줄 보여 주고":"","타이머":"남은 시간을 보여 주고","밝은 색":"화면은 프로젝터로 보기 좋게 밝은 색으로"};
+  const dd=v.deco.map(x=>D[x]).filter(Boolean).join(", ");
+  return[{t:"게임 프롬프트",s:[
+  ["role",alt(n,["너는 교육용 웹 게임을 잘 만드는 개발자야.","너는 누구나 쉽게 즐기는 미니 게임을 만드는 개발자야."])],
+  ["ctx",`${j(v.aud,"을","를")} 위한 ${tp} 주제의 ${v.type} 게임이 필요해.`],
+  ["task","웹페이지 한 장으로 바로 실행해 볼 수 있게 만들어 줘."],
+  ["fmt",`${how}${dd?" "+dd+".":""}`],
+  ["cond",`${quiz?"정답이 확실한 사실만 문제로 내고, ":""}외부 이미지나 파일 없이 한 페이지 안에서 동작하게 해 줘.`]]}]},
+ refine:["문제를 다른 것으로 바꿔 줘.","타이머를 추가해 줘.","글씨를 더 크게 해 줘.","색을 바꿔 줘.","2인 대결 모드를 추가해 줘.","화면에 아무것도 안 나와요. 고쳐 줘."],
+ tips:["Claude에서 만들면 대화창 옆에 게임이 바로 실행됩니다. 무료 플랜도 됩니다. 설정 → 기능에서 ‘코드 실행 및 파일 생성’을 켜 두세요.","잘 안 되면 ‘화면에 아무것도 안 나와요. 고쳐 줘.’를 그대로 보내세요.","퀴즈 정답은 반드시 사람이 검토합니다. AI가 틀린 사실을 문제로 낼 수 있어요."]}
+};
+const P=[
+{n:"1교시",t:"오리엔테이션",s:"AI 3종 · 프롬프트 5요소 · 안전 수칙",intro:1},
+{n:"2교시",t:"이미지 생성",s:"기본 원리 → 시즌 카드",goal:"원하는 그림을 설명하는 요소를 알고, 크리스마스·신년 카드를 완성해 휴대폰으로 보내 봅니다.",tasks:["img","card"]},
+{n:"3교시",t:"문서 작성",s:"안내문 · 공문 · 요약",goal:"메모를 붙여 넣어 안내문·공문·요약을 만들고, 세 AI의 결과를 비교합니다.",tasks:["doc"]},
+{n:"4교시",t:"고객 문의 답글",s:"리뷰 · 민원 답변",goal:"불만·질문·칭찬에 맞춰 공감과 사실을 담은 답변 3안을 만듭니다.",tasks:["reply"]},
+{n:"5교시",t:"SNS 홍보",s:"글 + 이미지 한 번에",goal:"채널에 맞는 홍보 글과 이미지 프롬프트를 함께 만들고 일주일 계획까지 세웁니다.",tasks:["sns"]},
+{n:"6교시",t:"게임 만들기",s:"퀴즈 · 룰렛 · 운세",goal:"말로 설명해서 교육·행사에 쓸 웹 게임을 만들고 링크로 공유합니다.",tasks:["game"]}];
+const CL=[["login","AI 3종 로그인"],["img","기본 이미지 1장"],["card","시즌 카드 + 인사말"],["doc","문서 초안"],["reply","답글 3안"],["sns","SNS 글 + 이미지"],["game","게임 만들고 공유"]];
+
+const KEY="aiLab.v1";
+let st={p:0,sub:{},v:{},nv:{},done:[],notes:{},big:false,anat:true,cmp:{},prep:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")st={...st,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const opts=(f,v)=>typeof f.o==="function"?f.o(v):f.o;
+function vals(id){const T=TASKS[id],s=st.v[id]||(st.v[id]={}),v={};
+  for(const f of T.fields){if(f.t){v[f.k]=s[f.k]!==undefined?s[f.k]:(typeof f.d==="function"?f.d():f.d||"");continue}
+    const o=opts(f,v);
+    if(f.m){v[f.k]=Array.isArray(s[f.k])?s[f.k].filter(x=>o.includes(x)):[...(f.d||[])];continue}
+    let d=s[f.k]!==undefined?s[f.k]:(typeof f.d==="function"?f.d():f.d);v[f.k]=o.includes(d)?d:o[0];}
+  return v;}
+const txt=segs=>segs.map(([,x])=>x).join(" ").replace(/ \n/g,"\n").trim();
+function prompts(id){return TASKS[id].build(vals(id),st.nv[id]||0)}
+
+function strip(){$("strip").innerHTML=P.map((p,i)=>{const d=p.intro?st.done.includes("login"):p.tasks.every(t=>st.done.includes(TASKS[t].check));
+  return `<button class="tab${d?" done":""}" data-i="${i}" aria-current="${i===st.p}"><span class="ok">✓</span><small>${p.n}</small><b>${p.t}</b></button>`}).join("");
+  const n=st.done.length;$("pN").textContent=`${n}/7`;$("pBar").style.width=`${n/7*100}%`;}
+
+function fieldHTML(id,f,v){if(f.t){const val=esc(v[f.k]);
+  return `<div class="f"><b>${f.l}${f.opt?" <small>(선택)</small>":""}</b>${f.t==="area"?`<textarea data-t="${id}" data-k="${f.k}" placeholder="${esc(f.h||"")}">${val}</textarea>`:`<input type="text" data-t="${id}" data-k="${f.k}" value="${val}" placeholder="${esc(f.h||"")}">`}</div>`}
+  const o=opts(f,v);return `<div class="f"><b>${f.l}${f.m?" <small>(여러 개 선택)</small>":""}</b><div class="chips">${o.map(x=>`<button data-t="${id}" data-k="${f.k}" data-v="${esc(x)}" aria-pressed="${f.m?v[f.k].includes(x):v[f.k]===x}">${esc(x)}</button>`).join("")}</div></div>`}
+
+function promptHTML(id){const T=TASKS[id];return prompts(id).map((p,q)=>`<div class="prompt"><div class="hd"><b>${esc(p.t)}</b><label><input type="checkbox" class="anatT" ${st.anat?"checked":""}> 5요소 색으로 보기</label></div>
+  <div class="ptext${st.anat?" anat":""}">${p.s.map(([k,x])=>`<span class="seg s-${k}">${esc(x)}</span>`).join(" ")}</div>
+  <div class="legend">${ROLE.map(([k,l])=>`<span class="s-${k}" style="color:var(--r${ROLE.findIndex(r=>r[0]===k)+1})">${l}</span>`).join("")}</div>
+  <div class="pact"><button class="go cp" data-cp="${id}|${q}">복사</button><button data-alt="${id}">다른 표현으로</button></div></div>`).join("")}
+
+function taskHTML(id,num){const T=TASKS[id],v=vals(id);let k=num;
+  return `<div class="sec"><h3><span class="n">${k++}</span>상황 고르기</h3>${T.fields.map(f=>fieldHTML(id,f,v)).join("")}<div class="warn" id="warn-${id}">개인정보로 보이는 글자(전화번호·주민등록번호·이메일)가 있어요. AI에 넣기 전에 지워 주세요.</div></div>
+  <div class="sec"><h3><span class="n">${k++}</span>완성된 프롬프트</h3><div id="pr-${id}">${promptHTML(id)}</div></div>
+  <div class="sec"><h3><span class="n">${k++}</span>결과가 아쉬우면 이어서 보내기</h3><div class="refine">${T.refine.map((r,i)=>`<button data-rf="${id}|${i}">${esc(r)}</button>`).join("")}</div></div>
+  ${T.cmp?`<div class="sec"><h3><span class="n">${k++}</span>세 AI 비교</h3><div class="cmp">${["chatgpt","gemini","claude"].map(a=>{const c=(st.cmp[id]||{})[a]||{};return `<div class="row"><b>${AIS[a][0]}</b><span class="stars">${[1,2,3,4,5].map(s=>`<button data-st="${id}|${a}|${s}" class="${(c.s||0)>=s?"on":""}" aria-label="${s}점">★</button>`).join("")}</span><input data-cm="${id}|${a}" value="${esc(c.m||"")}" placeholder="한 줄 느낌 (예: 표 정리가 깔끔함)"></div>`}).join("")}</div></div>`:""}
+  ${T.sample?`<div class="sec"><div class="sample"><small>이런 결과가 나와요</small>${esc(T.sample)}</div></div>`:""}
+  <div class="sec"><h3><span class="n">${k++}</span>꼭 기억하기</h3><ul class="tips">${T.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
+  <div class="doneRow"><span>${esc(T.name)} 결과물을 만들었나요?</span><button class="doneBtn" data-done="${T.check}" aria-pressed="${st.done.includes(T.check)}">${st.done.includes(T.check)?"완성했어요 ✓":"완성했어요"}</button></div>`}
+
+function introHTML(){const ex=[["role","너는 군청 행정 담당 공무원이야."],["ctx","12월 20일 마을회관에서 겨울철 화재 예방 교육을 열어."],["task","주민 안내문을 써 줘."],["fmt","제목-일시·장소-준비물-문의 순서, A4 반 장."],["cond","어르신이 읽기 쉽게 쓰고, 메모에 없는 내용은 지어내지 마."]];
+  const prep=[["acc","ChatGPT · Gemini(구글) · Claude 계정에 로그인했다"],["claude","Claude 설정 → 기능에서 ‘코드 실행 및 파일 생성’을 켰다"],["phone","휴대폰 본인 인증을 할 수 있다"]];
+  return `<div class="ph"><span class="per">1교시 · 60분</span><h2>오리엔테이션</h2></div><p class="goal">오늘 쓸 무료 AI 3가지의 차이를 알고, 좋은 프롬프트의 5요소와 안전 수칙을 익힙니다.</p>
+  <div class="sec"><h3><span class="n">1</span>오늘의 일정</h3><div class="scroll"><table class="t"><thead><tr><th>교시</th><th>실습</th><th>만드는 것</th></tr></thead><tbody>
+  ${P.map(p=>`<tr><td>${p.n}</td><td>${p.t}</td><td>${p.s}</td></tr>`).join("")}</tbody></table></div></div>
+  <div class="sec"><h3><span class="n">2</span>무료 AI 3종 알아보기</h3><div class="scroll"><table class="t"><thead><tr><th>AI</th><th>잘하는 것</th><th>오늘 주로 쓰는 시간</th></tr></thead><tbody>
+  <tr><td><b>ChatGPT</b></td><td>대화, 글, 그림을 한 번에. 무료는 그림 횟수 제한 있음</td><td>2 · 5교시</td></tr>
+  <tr><td><b>Gemini</b></td><td>구글 계정으로 바로 사용, 그림 생성·편집. 무료 한도는 매일 초기화</td><td>2 · 5교시</td></tr>
+  <tr><td><b>Claude</b></td><td>긴 글 정리, 웹 게임을 대화창 옆에서 바로 실행. 사진 같은 그림은 못 그림</td><td>3 · 6교시</td></tr>
+  </tbody></table></div><p class="goal" style="font-size:15px">무료 기능과 한도는 자주 바뀝니다. 한 곳이 막히면 다른 AI로 바꿔서 계속하세요.</p>
+  <ul class="cl" style="margin-top:10px">${prep.map(([k,l])=>`<li><label><input type="checkbox" data-prep="${k}" ${st.prep[k]?"checked":""}><span>${l}</span></label></li>`).join("")}</ul></div>
+  <div class="sec"><h3><span class="n">3</span>좋은 프롬프트의 5요소</h3><div class="vs"><div class="bad"><small class="pill">아쉬운 프롬프트</small><p>안내문 써 줘.</p><span class="goal">무엇을, 누구에게, 어떤 모양으로 쓸지 몰라 AI가 짐작해서 씁니다.</span></div>
+  <div class="prompt" style="margin:0"><div class="hd"><b>좋은 프롬프트</b></div><div class="ptext anat">${ex.map(([k,x])=>`<span class="seg s-${k}">${x}</span>`).join(" ")}</div><div class="legend on">${ROLE.map(([k,l],i)=>`<span style="color:var(--r${i+1})">${l}</span>`).join("")}</div></div></div>
+  <div class="scroll" style="margin-top:12px"><table class="t"><thead><tr><th>요소</th><th>스스로 묻기</th></tr></thead><tbody>
+  <tr><td style="color:var(--r1);font-weight:700">역할</td><td>AI가 누구처럼 답할까?</td></tr><tr><td style="color:var(--r2);font-weight:700">상황</td><td>어떤 배경인가?</td></tr><tr><td style="color:var(--r3);font-weight:700">할 일</td><td>무엇을 해 줄까?</td></tr><tr><td style="color:var(--r4);font-weight:700">형식</td><td>어떤 모양·분량으로?</td></tr><tr><td style="color:var(--r5);font-weight:700">조건</td><td>꼭 지킬 것은?</td></tr></tbody></table></div></div>
+  <div class="sec"><h3><span class="n">4</span>안전하게 쓰기 5가지</h3><div class="rules">
+  <div><b>넣지 않기</b>주민등록번호, 전화번호, 주소, 실명, 비공개 행정 정보</div><div><b>확인하기</b>날짜·숫자·법령은 원문과 대조</div><div><b>밝히기</b>공식 문서·홍보물은 기관 기준에 따라 AI 활용 표기</div><div><b>존중하기</b>실존 인물 얼굴, 유명 캐릭터·로고, 남의 사진·음악 모방 금지</div><div><b>따르기</b>소속 기관의 생성형 AI 활용 지침이 우선</div></div></div>
+  <div class="doneRow"><span>세 AI에 모두 로그인했나요?</span><button class="doneBtn" data-done="login" aria-pressed="${st.done.includes("login")}">${st.done.includes("login")?"준비 완료 ✓":"준비 완료"}</button></div>
+  <div class="doneRow" style="border:0;padding-top:0"><span></span><button class="go" data-go="1" style="min-height:52px;font-size:18px;padding:0 26px">2교시 이미지 생성으로 →</button></div>`}
+
+function view(){const p=P[st.p];let h;
+  if(p.intro)h=introHTML();else{const cur=st.sub[st.p]||0,id=p.tasks[Math.min(cur,p.tasks.length-1)];
+    h=`<div class="ph"><span class="per">${p.n} · 60분</span><h2>${p.t}</h2></div><p class="goal">${p.goal}</p>
+    <div class="aiRow">${TASKS[id].ai.map((a,i)=>`<span class="pill${i===0?" rec":""}">${i===0?"추천 · ":""}${AIS[a][0]}</span>`).join("")}</div>
+    ${p.tasks.length>1?`<div class="subs">${p.tasks.map((t,i)=>`<button data-sub="${i}" aria-pressed="${i===cur}">${i+1}. ${TASKS[t].name}${t==="card"?` (${vals("card").kind})`:""}</button>`).join("")}</div>`:""}
+    ${taskHTML(id,1)}
+    <div class="doneRow" style="border:0;padding-top:0">${st.p>0?`<button class="go" data-go="${st.p-1}">← 이전 교시</button>`:"<span></span>"}${st.p<5?`<button class="go" data-go="${st.p+1}" style="min-height:52px;font-size:18px;padding:0 26px">${P[st.p+1].n} ${P[st.p+1].t}으로 →</button>`:`<span class="pill rec">오늘 과정 끝! AI와 많이 친해지셨죠!</span>`}</div>`;
+    setTimeout(()=>privacy(id),0);}
+  $("view").innerHTML=h;history.replaceState(null,"",`#p${st.p+1}`);}
+let lastP=-1;
+const RX=/(01[016789][-.\s]?\d{3,4}[-.\s]?\d{4})|(\b0\d{1,2}-\d{3,4}-\d{4}\b)|(\d{6}[-\s]?[1-4]\d{6})|([\w.+-]+@[\w-]+\.[\w.]+)/;
+function privacy(id){const w=$("warn-"+id);if(!w)return;const T=TASKS[id],v=vals(id);w.classList.toggle("on",T.fields.some(f=>f.t&&RX.test(v[f.k]||"")))}
+function refresh(id){const el=$("pr-"+id);if(el)el.innerHTML=promptHTML(id);privacy(id)}
+function go(i){st.p=Math.max(0,Math.min(5,i));save();strip();view();scrollTo({top:0,behavior:"smooth"})}
+let tt;const toast=m=>{$("toast").textContent=m;$("toast").style.display="block";clearTimeout(tt);tt=setTimeout(()=>$("toast").style.display="none",2200)};
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();return ok}catch(e2){return false}}}
+
+document.addEventListener("click",async e=>{const b=e.target.closest("button,a");if(!b)return;const d=b.dataset;
+  if(d.i!==undefined)return go(+d.i);
+  if(d.go!==undefined)return go(+d.go);
+  if(d.sub!==undefined){st.sub[st.p]=+d.sub;save();return view()}
+  if(d.t&&d.v!==undefined){const T=TASKS[d.t],f=T.fields.find(x=>x.k===d.k),s=st.v[d.t]||(st.v[d.t]={}),cur=vals(d.t);
+    if(f.m){const a=cur[d.k];s[d.k]=a.includes(d.v)?a.filter(x=>x!==d.v):[...a,d.v]}else s[d.k]=d.v;save();
+    if(d.t==="card"&&d.k==="kind")return view();
+    b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",f.m?s[d.k].includes(x.dataset.v):x.dataset.v===d.v));return refresh(d.t)}
+  if(d.cp){const[id,q]=d.cp.split("|");const ok=await copy(txt(prompts(id)[+q].s));b.textContent=ok?"복사됨 ✓":"복사 실패";if(ok)toast("복사했어요. 사용할 AI 대화창에 붙여 넣으세요 (Ctrl+V)");setTimeout(()=>b.textContent="복사",1500);return}
+  if(d.alt){st.nv[d.alt]=(st.nv[d.alt]||0)+1;save();refresh(d.alt);return toast("역할과 표현을 바꿔 봤어요")}
+  if(d.rf){const[id,i]=d.rf.split("|");const ok=await copy(TASKS[id].refine[+i]);return toast(ok?"복사했어요. 같은 AI 대화창에 이어서 붙여 넣으세요":"복사 실패")}
+  if(d.st){const[id,a,s]=d.st.split("|");st.cmp[id]=st.cmp[id]||{};st.cmp[id][a]={...(st.cmp[id][a]||{}),s:+s};save();b.parentElement.querySelectorAll("button").forEach((x,k)=>x.classList.toggle("on",k<+s));return}
+  if(d.done){const k=d.done;st.done=st.done.includes(k)?st.done.filter(x=>x!==k):[...st.done,k];save();strip();return view()}
+});
+document.addEventListener("input",e=>{const t=e.target,d=t.dataset;
+  if(d.t&&d.k){(st.v[d.t]||(st.v[d.t]={}))[d.k]=t.value;save();return refresh(d.t)}
+  if(d.cm){const[id,a]=d.cm.split("|");st.cmp[id]=st.cmp[id]||{};st.cmp[id][a]={...(st.cmp[id][a]||{}),m:t.value};save();return}});
+document.addEventListener("change",e=>{const t=e.target,d=t.dataset;
+  if(d.prep){st.prep[d.prep]=t.checked;save()}
+  if(t.classList.contains("anatT")){st.anat=t.checked;save();document.querySelectorAll(".ptext").forEach(x=>{if(!x.closest(".vs"))x.classList.toggle("anat",st.anat)});document.querySelectorAll(".anatT").forEach(x=>x.checked=st.anat)}});
+document.addEventListener("keydown",e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==="ArrowRight")go(st.p+1);if(e.key==="ArrowLeft")go(st.p-1)});
+
+const big=()=>{document.body.classList.toggle("big",st.big);$("bigBtn").setAttribute("aria-pressed",st.big);$("bigBtn").textContent=st.big?"보통 글씨":"큰 글씨"};
+$("bigBtn").onclick=()=>{st.big=!st.big;save();big()};
+let resetArm=0;$("resetBtn").onclick=()=>{if(!resetArm){resetArm=1;$("resetBtn").textContent="한 번 더 누르면 초기화";setTimeout(()=>{resetArm=0;$("resetBtn").textContent="처음부터"},3000);return}
+  st={p:0,sub:{},v:{},nv:{},done:[],notes:{},big:st.big,anat:true,cmp:{},prep:{}};save();resetArm=0;$("resetBtn").textContent="처음부터";strip();view();toast("처음 상태로 돌렸어요")};
+
+
+
+const h=/^#p([1-6])$/.exec(location.hash);if(h)st.p=+h[1]-1;
+addEventListener("hashchange",()=>{const m=/^#p([1-6])$/.exec(location.hash);if(m&&+m[1]-1!==st.p)go(+m[1]-1)});
+big();strip();view();
+}
+</script>
+</body>
+</html>
